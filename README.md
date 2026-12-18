@@ -4,7 +4,7 @@
 ## Set environment
 Env python
 1. python -m venv .venv
-2. .venv/Scripts/activate
+2. source .venv/Scripts/activate
 3. python -m pip install --upgrade pip
 4. pip freeze > requirements.txt
 
@@ -30,10 +30,10 @@ Criterias:
         - 1.1.3 A cleaning stage is required: checking the quality and level of detail of the data to ensure they are appropriate for the new database.
         - 1.1.4 Typical problems: crowd-sourced data or data held in spreadsheets are often inconsistent and need quality checks.
     - **1.2 Level of detail**
-        - 1.2.1 Modelling a real-world object is necessarily a selective, and to some extent distorting, process, since it is impossible to represent every aspect of it. The result depends both on the object being modelled and on the modeller's preferences and biases.
-        - 1.2.2 Data are ambiguous when they are encoded at a different level of detail from the one required. Ambiguous does not mean false.
+        - 1.2.1 Modelling a real-world object is necessarily a selective, and to some extent distorting, process, since it is impossible to represent every aspect of it. The result depends both on the object being modelled and on the modeller's preferences and biases. This is summarised by GRANULARITY.
+        - 1.2.2 Data are ambiguous when they are encoded at a different level of detail from the one required. Ambiguous does not mean false. This is summarised by AMBIGUITY, example: date is UTC/GMT or local time with summer time (BST)? And 01:00 is beginning or end of hour? The units such as CO in mg/m³ and the rest in ug/m³ has no indication. ws, wd, air temp are side by side as measured but they are modeled (only presented here https://openair-project.github.io/openair/reference/importUKAQ.html and here https://rdrr.io/cran/openair/man/importUKAQ.html)
         - 1.2.3 The same book may carry three forms of title (spine title, title-page title and text title), each suited to a different retrieval task. A historian of gardening would even need the content of the book, not just its metadata.
-        - 1.2.4 Data are incomplete when they lack information needed for the intended use, even if the provider does not consider anything to be missing.
+        - 1.2.4 Data are incomplete when they lack information needed for the intended use, even if the provider does not consider anything to be missing. In summary so2 and co in most stations are not measured (because stations don't measure them)
     - **1.3 Documentation**
         - 1.3.1 Missing documentation leads to ambiguity: for instance, a price field that does not state whether it is a list price, a sale price or a price including tax, or dimensions given without a unit of measurement (centimetres or inches).
         - 1.3.2 Good practice includes documenting how the data were collected, as expected of publicly funded research datasets.
