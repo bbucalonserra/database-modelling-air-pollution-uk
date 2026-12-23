@@ -16,7 +16,7 @@ Dataset & Period & Rows & Columns & Sites & Key columns \\
 \texttt{uk\_airpollution\_2023.csv} & 01/01/2023--31/12/2023 & 1,503,456 & 18 & 177 & \texttt{code}, \texttt{date} \\
 \texttt{uk\_airpollution\_2024.csv} & 01/01/2024--31/12/2024 & 1,548,563 & 18 & 187 & \texttt{code}, \texttt{date} \\
 \texttt{uk\_airpollution\_2025.csv} & 01/01/2025--31/12/2025 & 1,703,100 & 18 & 204 & \texttt{code}, \texttt{date} \\
-\texttt{uk\_airpollution\_2026.csv} & 01/01/2026--14/12/2026\textsuperscript{*} & 1,760,155 & 18 & 226 & \texttt{code}, \texttt{date} \\
+\texttt{uk\_airpollution\_2026.csv} & 01/01/2026--13/12/2026\textsuperscript{*} & 1,760,155 & 18 & 226 & \texttt{code}, \texttt{date} \\
 \midrule
 \textbf{Total} & 2022--2026 & \textbf{8,013,234} & 18 & 235 & \texttt{code}, \texttt{date} \\
 \bottomrule
@@ -46,7 +46,7 @@ The 18 columns are the same in every file: site identification (\texttt{source},
   \item \textbf{The set of sites changes over time.} 235 sites appear, but only 162 are present in all five years. New sites are added every year (6 in 2023, 12 in 2024, 21 in 2025, 25 in 2026) and some close (2 in 2024, 4 in 2025, 3 in 2026). Stacking the files gives an unbalanced panel, so comparisons between years must account for sites joining and leaving.
   \item \textbf{Site attributes repeat on every row.} Name, type and coordinates are repeated about 8 million times. Before they are moved into a separate \texttt{location} table keyed by \texttt{code}, they must be checked for conflicts between years.
   \item \textbf{Wide format.} Each pollutant is a column, and most sites do not measure every pollutant (\texttt{so2} and \texttt{co} are mostly empty). The data must be reshaped into long format (one row per site, hour and pollutant) and the missing values dropped. This turns 8,013,234 hourly rows into 34,588,265 measurements.
-  \item \textbf{Coverage differs by variable and by year.} The modelled weather variables end on 14/04/2026, while pollutant data continue to 14/12/2026. The 2026 data are also provisional, while earlier years are ratified.
+  \item \textbf{Coverage differs by variable and by year.} The modelled weather variables end on 14/04/2026, while pollutant data continue to 13/12/2026. The 2026 data are also provisional, while earlier years are ratified.
   \item \textbf{Inconsistent timestamp format.} In every file, midnight is written as a date only (\texttt{2022-01-01}), while every other hour includes a time (\texttt{2022-01-01 01:00:00}). A single fixed format therefore fails to parse the column, which has to be read as ISO~8601 and then split into date and time.
   \item \textbf{Information missing from the files.} The files do not give units (CO is in mg/m\textsuperscript{3}, the other pollutants in \textmu g/m\textsuperscript{3}), the time zone or the hour convention. These come from the openair and Defra documentation, which is why the model includes a \texttt{pollutant} table with a \texttt{unit} column.
   \item \textbf{Size.} The five CSV files total about 1.2~GB. They were combined once into a Parquet file so they could be analysed in memory, then loaded into MySQL as normalised tables.

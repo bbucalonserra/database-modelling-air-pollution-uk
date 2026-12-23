@@ -10,7 +10,7 @@ CREATE TABLE location (
 
 CREATE TABLE pollutant (
     pollutant_id     VARCHAR(10)     PRIMARY KEY,
-    pollutant_name   VARCHAR(20)     NOT NULL UNIQUE,
+    pollutant_name   VARCHAR(30)     NOT NULL UNIQUE,
     unit             VARCHAR(10)     NOT NULL
 );
 
