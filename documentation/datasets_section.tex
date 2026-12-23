@@ -1,0 +1,53 @@
+% Replaces the two TODOs: datasets used + shared keys / why combining is non-trivial.
+% Requires in the preamble: \usepackage{booktabs, graphicx, url}
+
+All five datasets come from the same source: hourly data from the Automatic Urban and Rural Network (AURN), run by Defra and published on UK-AIR (\url{https://uk-air.defra.gov.uk}). They were downloaded through the \texttt{importUKAQ()} function of the openair project (\url{https://openair-project.github.io/openair/reference/importUKAQ.html}) and are released under the Open Government Licence v3.0 (\copyright{} Crown copyright Defra). Table~\ref{tab:datasets} summarises them and Figure~\ref{fig:previews} shows the first rows of each file.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Datasets used (source: AURN, Defra UK-AIR, via openair \texttt{importUKAQ}).}
+\label{tab:datasets}
+\begin{tabular}{llrrrl}
+\toprule
+Dataset & Period & Rows & Columns & Sites & Key columns \\
+\midrule
+\texttt{uk\_airpollution\_2022.csv} & 01/01/2022--31/12/2022 & 1,497,960 & 18 & 171 & \texttt{code}, \texttt{date} \\
+\texttt{uk\_airpollution\_2023.csv} & 01/01/2023--31/12/2023 & 1,503,456 & 18 & 177 & \texttt{code}, \texttt{date} \\
+\texttt{uk\_airpollution\_2024.csv} & 01/01/2024--31/12/2024 & 1,548,563 & 18 & 187 & \texttt{code}, \texttt{date} \\
+\texttt{uk\_airpollution\_2025.csv} & 01/01/2025--31/12/2025 & 1,703,100 & 18 & 204 & \texttt{code}, \texttt{date} \\
+\texttt{uk\_airpollution\_2026.csv} & 01/01/2026--14/12/2026\textsuperscript{*} & 1,760,155 & 18 & 226 & \texttt{code}, \texttt{date} \\
+\midrule
+\textbf{Total} & 2022--2026 & \textbf{8,013,234} & 18 & 235 & \texttt{code}, \texttt{date} \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\footnotesize\textsuperscript{*}Partial year; provisional (not yet ratified) data.
+\end{table}
+
+The 18 columns are the same in every file: site identification (\texttt{source}, \texttt{site}, \texttt{code}, \texttt{site\_type}, \texttt{latitude}, \texttt{longitude}); an hourly timestamp (\texttt{date}); eight pollutant concentrations (\texttt{nox}, \texttt{no2}, \texttt{no}, \texttt{o3}, \texttt{pm10}, \texttt{pm2.5}, \texttt{so2}, \texttt{co}); and three modelled weather variables (\texttt{ws}, \texttt{wd}, \texttt{air\_temp}). Each row is one site in one hour, so (\texttt{code}, \texttt{date}) is the natural key: it has no duplicates and no nulls.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{documentation/preview_uk_airpollution_2022.png}\\[2pt]
+\includegraphics[width=\textwidth]{documentation/preview_uk_airpollution_2023.png}\\[2pt]
+\includegraphics[width=\textwidth]{documentation/preview_uk_airpollution_2024.png}\\[2pt]
+\includegraphics[width=\textwidth]{documentation/preview_uk_airpollution_2025.png}\\[2pt]
+\includegraphics[width=\textwidth]{documentation/preview_uk_airpollution_2026.png}
+\caption{First five rows of each dataset. A dash marks a missing value.}
+\label{fig:previews}
+\end{figure}
+
+\paragraph{Shared keys.} The five files have the same columns, names and data types, so they are stacked (a union) rather than joined. They share \texttt{code}, the AURN site identifier, which links the same station across years. \texttt{site}, \texttt{site\_type}, \texttt{latitude} and \texttt{longitude} depend on \texttt{code}: each code has exactly one value for each of them in all five years. They also share the hourly \texttt{date}. Together, (\texttt{code}, \texttt{date}) is unique within each file and across the combined data. The pollutant and weather columns mean the same thing in every year.
+
+\paragraph{Why combining them is non-trivial.}
+\begin{enumerate}
+  \item \textbf{The set of sites changes over time.} 235 sites appear, but only 162 are present in all five years. New sites are added every year (6 in 2023, 12 in 2024, 21 in 2025, 25 in 2026) and some close (2 in 2024, 4 in 2025, 3 in 2026). Stacking the files gives an unbalanced panel, so comparisons between years must account for sites joining and leaving.
+  \item \textbf{Site attributes repeat on every row.} Name, type and coordinates are repeated about 8 million times. Before they are moved into a separate \texttt{location} table keyed by \texttt{code}, they must be checked for conflicts between years.
+  \item \textbf{Wide format.} Each pollutant is a column, and most sites do not measure every pollutant (\texttt{so2} and \texttt{co} are mostly empty). The data must be reshaped into long format (one row per site, hour and pollutant) and the missing values dropped. This turns 8,013,234 hourly rows into 34,588,265 measurements.
+  \item \textbf{Coverage differs by variable and by year.} The modelled weather variables end on 14/04/2026, while pollutant data continue to 14/12/2026. The 2026 data are also provisional, while earlier years are ratified.
+  \item \textbf{Inconsistent timestamp format.} In every file, midnight is written as a date only (\texttt{2022-01-01}), while every other hour includes a time (\texttt{2022-01-01 01:00:00}). A single fixed format therefore fails to parse the column, which has to be read as ISO~8601 and then split into date and time.
+  \item \textbf{Information missing from the files.} The files do not give units (CO is in mg/m\textsuperscript{3}, the other pollutants in \textmu g/m\textsuperscript{3}), the time zone or the hour convention. These come from the openair and Defra documentation, which is why the model includes a \texttt{pollutant} table with a \texttt{unit} column.
+  \item \textbf{Size.} The five CSV files total about 1.2~GB. They were combined once into a Parquet file so they could be analysed in memory, then loaded into MySQL as normalised tables.
+\end{enumerate}
