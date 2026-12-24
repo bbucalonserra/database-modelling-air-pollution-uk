@@ -1,13 +1,29 @@
 // Import express.
 const express = require("express");
 
+// Create variable to attribute express.
 const app = express()
 
-//
-const index = require("./routes/index");
+// Create variable to require ("call") 
+const main = require("./routes/main");
+const calm_cold = require("./routes/calm-cold")
+const el_nino = require("./routes/el-nino")
+const no2_limit = require("./routes/no2-limit")
+const sites = require("./routes/sites")
+const weather = require("./routes/weather")
 
-//
-app.use('/', index);
+// App configurations:
+// 1. Set stores information of configurations in webserver.
+app.set('view engine', 'ejs');
+
+// 2. App use is used to connect something to web server.
+// Here, states that everything that starts with "/" must go through main.
+app.use('/', main);
+app.use('/calm-cold', calm_cold)
+app.use('/el-nino', el_nino)
+app.use('/no2-limit', no2_limit)
+app.use('/sites', sites)
+app.use('/weather', weather)
 
 // Listening to the port. It does not load previously stored files, it only stores in memory.
 app.listen(3000, function() {
