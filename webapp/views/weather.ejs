@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title> Air Pollution in UK </title>
+    <link rel="stylesheet" href="hyp.min.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header>
@@ -10,7 +13,7 @@
             <nav>
                 <ul>
                     <li><a href="/">Home</a></li>
-                    <li><a href="/weather">Weather and pollution</a></li>
+                    <li><a href="/weather" aria-current="page">Weather and pollution</a></li>
                     <li><a href="/calm-cold">Calm, cold hours</a></li>
                     <li><a href="/sites">Wind direction by site</a></li>
                     <li><a href="/no2-limit">NO2 hourly limit</a></li>
@@ -19,7 +22,76 @@
             </nav>
     </header>
     <main>
+        <h2>Pollution by wind force</h2>
+        <table>
+            <caption>Average concentration (µg/m³) by Beaufort wind force, 2022 to 2025</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Beaufort force</th>
+                    <th scope="col">NO2</th>
+                    <th scope="col">PM10</th>
+                    <th scope="col">PM2.5</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% wind.forEach(row => { %>
+                <tr>
+                    <td><%= row.beaufort_force %></td>
+                    <td><%= row.avg_no2 %></td>
+                    <td><%= row.avg_pm10 %></td>
+                    <td><%= row.avg_pm25 %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
 
+        <h2>Pollution by air temperature</h2>
+        <table>
+            <caption>Average concentration (µg/m³) by air temperature band, 2022 to 2025</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Temperature (°C)</th>
+                    <th scope="col">NO2</th>
+                    <th scope="col">PM10</th>
+                    <th scope="col">PM2.5</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% temperature.forEach(row => { %>
+                <tr>
+                    <td><%= row.temp_from_c %> to <%= row.temp_to_c %></td>
+                    <td><%= row.avg_no2 %></td>
+                    <td><%= row.avg_pm10 %></td>
+                    <td><%= row.avg_pm25 %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+
+        <h2>NO2 at Urban Traffic and Urban Background sites</h2>
+        <table>
+            <caption>Average NO2 (µg/m³) by site type and Beaufort wind force, 2022 to 2025</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Beaufort force</th>
+                    <th scope="col">Urban Traffic</th>
+                    <th scope="col">Urban Background</th>
+                    <th scope="col">Difference</th>
+                    <th scope="col">Urban Traffic higher by (%)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% traffic.forEach(row => { %>
+                <tr>
+                    <td><%= row.beaufort_force %></td>
+                    <td><%= row.avg_no2_urban_traffic %></td>
+                    <td><%= row.avg_no2_urban_background %></td>
+                    <td><%= row.gap %></td>
+                    <td><%= row.pct_higher %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
     </main>
     <footer>
         <p>

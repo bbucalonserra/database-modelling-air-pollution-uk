@@ -6,7 +6,9 @@ const pool = mysql.createPool({
     host: 'localhost',
     user: 'dev',
     password: 'dev123',
-    database: 'uk_air_quality'
+    database: 'uk_air_quality',
+    allowPublicKeyRetrieval: true
 });
 
-module.exports = pool;
+// Export the promise version of the pool, so the routes can use await.
+module.exports = pool.promise();

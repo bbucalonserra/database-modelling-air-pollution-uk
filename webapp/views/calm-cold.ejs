@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title> Air Pollution in UK </title>
+    <link rel="stylesheet" href="hyp.min.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header>
@@ -11,7 +14,7 @@
                 <ul>
                     <li><a href="/">Home</a></li>
                     <li><a href="/weather">Weather and pollution</a></li>
-                    <li><a href="/calm-cold">Calm, cold hours</a></li>
+                    <li><a href="/calm-cold" aria-current="page">Calm, cold hours</a></li>
                     <li><a href="/sites">Wind direction by site</a></li>
                     <li><a href="/no2-limit">NO2 hourly limit</a></li>
                     <li><a href="/el-nino">El Niño and La Niña</a></li>
@@ -19,7 +22,59 @@
             </nav>
     </header>
     <main>
+        <p>Calm, cold hours have wind of Beaufort force 0 or 1 and air temperature below 0 °C.</p>
 
+        <h2>Sites with the highest NO2 in calm, cold hours</h2>
+        <table>
+            <caption>Top 20 sites by average NO2 (µg/m³) in calm, cold hours, 2022 to 2025</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Site</th>
+                    <th scope="col">Site type</th>
+                    <th scope="col">NO2 hours</th>
+                    <th scope="col">NO2</th>
+                    <th scope="col">PM10</th>
+                    <th scope="col">PM2.5</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% sites.forEach(row => { %>
+                <tr>
+                    <td><%= row.site_name %></td>
+                    <td><%= row.site_type %></td>
+                    <td><%= row.no2_hours %></td>
+                    <td><%= row.avg_no2 %></td>
+                    <td><%= row.avg_pm10 ?? 'No data' %></td>
+                    <td><%= row.avg_pm25 ?? 'No data' %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+
+        <h2>How often calm, cold hours happen</h2>
+        <table>
+            <caption>Calm, cold hours as a percentage of all hours, by month</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Month</th>
+                    <th scope="col">2022 (%)</th>
+                    <th scope="col">2023 (%)</th>
+                    <th scope="col">2024 (%)</th>
+                    <th scope="col">2025 (%)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% months.forEach(row => { %>
+                <tr>
+                    <td><%= row.month %></td>
+                    <td><%= row.pct_2022 %></td>
+                    <td><%= row.pct_2023 %></td>
+                    <td><%= row.pct_2024 %></td>
+                    <td><%= row.pct_2025 %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
     </main>
     <footer>
         <p>

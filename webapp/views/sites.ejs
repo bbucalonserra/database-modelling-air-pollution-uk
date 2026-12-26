@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title> Air Pollution in UK </title>
+    <link rel="stylesheet" href="hyp.min.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header>
@@ -12,14 +15,51 @@
                     <li><a href="/">Home</a></li>
                     <li><a href="/weather">Weather and pollution</a></li>
                     <li><a href="/calm-cold">Calm, cold hours</a></li>
-                    <li><a href="/sites">Wind direction by site</a></li>
+                    <li><a href="/sites" aria-current="page">Wind direction by site</a></li>
                     <li><a href="/no2-limit">NO2 hourly limit</a></li>
                     <li><a href="/el-nino">El Niño and La Niña</a></li>
                 </ul>
             </nav>
     </header>
     <main>
+        <h2>PM2.5 by wind direction</h2>
+        <form action="/sites" method="get">
+            <label for="site">Site</label>
+            <select id="site" name="site" required>
+                <option value="">Choose a site</option>
+                <% sites.forEach(row => { %>
+                <option value="<%= row.site_code %>" <%= row.site_code === site ? 'selected' : '' %>><%= row.site_name %></option>
+                <% }) %>
+            </select>
+            <button type="submit">Show</button>
+        </form>
 
+        <% if (directions.length > 0) { %>
+        <h2><%= directions[0].site_name %> (<%= directions[0].site_type %>)</h2>
+        <p>
+            The highest average PM2.5 comes with wind from <strong><%= directions[0].wind_sector %></strong>:
+            <%= directions[0].avg_pm25_sector %> µg/m³, against a site average of <%= directions[0].avg_pm25_site %> µg/m³.
+        </p>
+        <table>
+            <caption>Average PM2.5 (µg/m³) by wind direction, 2022 to 2025</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Wind direction</th>
+                    <th scope="col">PM2.5</th>
+                    <th scope="col">Hours</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% directions.forEach(row => { %>
+                <tr>
+                    <td><%= row.wind_sector %></td>
+                    <td><%= row.avg_pm25_sector %></td>
+                    <td><%= row.pm25_hours %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+        <% } %>
     </main>
     <footer>
         <p>

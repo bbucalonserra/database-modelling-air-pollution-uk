@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title> Air Pollution in UK </title>
+    <link rel="stylesheet" href="hyp.min.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header>
@@ -14,12 +17,106 @@
                     <li><a href="/calm-cold">Calm, cold hours</a></li>
                     <li><a href="/sites">Wind direction by site</a></li>
                     <li><a href="/no2-limit">NO2 hourly limit</a></li>
-                    <li><a href="/el-nino">El Niño and La Niña</a></li>
+                    <li><a href="/el-nino" aria-current="page">El Niño and La Niña</a></li>
                 </ul>
             </nav>
     </header>
     <main>
+        <p>Autumn is September to November.</p>
 
+        <h2>Wind speed</h2>
+        <table>
+            <caption>Average wind speed (m/s) in autumn</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Autumn 2022 (La Niña)</th>
+                    <th scope="col">Autumn 2023 (El Niño)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% speed.forEach(row => { %>
+                <tr>
+                    <td><%= row.autumn_2022_la_nina %></td>
+                    <td><%= row.autumn_2023_el_nino %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+
+        <h2>Wind direction</h2>
+        <table>
+            <caption>Hours by wind direction in autumn, all sites together</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Wind direction</th>
+                    <th scope="col">2022 (La Niña), hours</th>
+                    <th scope="col">2022 (%)</th>
+                    <th scope="col">2023 (El Niño), hours</th>
+                    <th scope="col">2023 (%)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% directions.forEach(row => { %>
+                <tr>
+                    <td><%= row.wind_sector %></td>
+                    <td><%= row.hours_2022 %></td>
+                    <td><%= row.pct_2022 %></td>
+                    <td><%= row.hours_2023 %></td>
+                    <td><%= row.pct_2023 %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+
+        <h2>Pollution in autumn</h2>
+        <table>
+            <caption>Average concentration (µg/m³) in autumn</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Pollutant</th>
+                    <th scope="col">Autumn 2022 (La Niña)</th>
+                    <th scope="col">Autumn 2023 (El Niño)</th>
+                    <th scope="col">Autumn 2026 (record El Niño)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% autumn.forEach(row => { %>
+                <tr>
+                    <td><%= row.pollutant_name %></td>
+                    <td><%= row.autumn_2022_la_nina %></td>
+                    <td><%= row.autumn_2023_el_nino %></td>
+                    <td><%= row.autumn_2026_super_el_nino %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+
+        <h2>Pollution in early December</h2>
+        <table>
+            <caption>Average concentration (µg/m³) from 1 to 13 December</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Pollutant</th>
+                    <th scope="col">2022</th>
+                    <th scope="col">2023</th>
+                    <th scope="col">2024</th>
+                    <th scope="col">2025</th>
+                    <th scope="col">2026</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% december.forEach(row => { %>
+                <tr>
+                    <td><%= row.pollutant_name %></td>
+                    <td><%= row.dec_1_13_2022 %></td>
+                    <td><%= row.dec_1_13_2023 %></td>
+                    <td><%= row.dec_1_13_2024 %></td>
+                    <td><%= row.dec_1_13_2025 %></td>
+                    <td><%= row.dec_1_13_2026 %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
     </main>
     <footer>
         <p>
